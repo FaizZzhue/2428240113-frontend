@@ -131,9 +131,23 @@ export default function RegisterPage() {
 
   return (
     <div className="auth-wrap">
-      <form className="kartu auth" style={{ width: 'min(480px, 100%)' }} onSubmit={kirim} noValidate>
+      <div className="studio-grid" aria-hidden="true">
+        <span className="studio-grid-line kiri" />
+        <span className="studio-grid-line tengah" />
+        <span className="studio-grid-line kanan" />
+      </div>
+
+      <div className="auth-brand-top">
+        <Link to="/movies" className="brand-wordmark">
+          BIOSKOP
+        </Link>
+      </div>
+
+      <form className="kartu auth" style={{ width: 'min(490px, 100%)' }} onSubmit={kirim} noValidate>
         <h1>Daftar Akun</h1>
-        <p className="redup">Bioskop &amp; Film — 2428240113</p>
+        <p className="redup" style={{ marginTop: 2, marginBottom: 18 }}>
+          Bioskop &amp; Film — 2428240113
+        </p>
 
         <ErrorBox error={apiError} />
 
@@ -183,7 +197,7 @@ export default function RegisterPage() {
             {fieldErrors.password ? (
               <small className="field-error">{fieldErrors.password}</small>
             ) : (
-              <small className="redup">Minimal 8 karakter, kombinasi huruf &amp; angka</small>
+              <small className="redup">Minimal 8 karakter, huruf &amp; angka</small>
             )}
           </label>
 
@@ -244,10 +258,10 @@ export default function RegisterPage() {
           {busy ? 'Memproses…' : 'Daftar'}
         </button>
 
-        <p className="redup tengah" style={{ marginBottom: 0 }}>
+        <p className="redup tengah" style={{ marginBottom: 0, marginTop: 18, fontSize: '0.84rem' }}>
           Sudah punya akun? <Link to="/login">Masuk</Link>
           {' · '}
-          <Link to="/movies">Lihat data tanpa masuk</Link>
+          <Link to="/movies">Lihat katalog</Link>
         </p>
       </form>
     </div>

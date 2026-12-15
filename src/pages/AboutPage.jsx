@@ -7,7 +7,10 @@ export default function AboutPage() {
   return (
     <section>
       <div className="judul-halaman">
-        <h1>Tentang Aplikasi</h1>
+        <div>
+          <div className="eyebrow">Informasi API Backend</div>
+          <h1>Tentang Aplikasi</h1>
+        </div>
       </div>
 
       <ErrorBox error={error} />
@@ -43,7 +46,7 @@ export default function AboutPage() {
 
           <div className="kartu kartu-isi">
             <h2>Endpoint Backend Tugas 3</h2>
-            <ul>
+            <ul className="endpoint-list">
               {(data.endpoints ?? []).map((ep) => (
                 <li key={ep} className="mono">
                   {ep}

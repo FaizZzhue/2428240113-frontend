@@ -46,13 +46,28 @@ export default function LoginPage() {
 
   return (
     <div className="auth-wrap">
+      <div className="studio-grid" aria-hidden="true">
+        <span className="studio-grid-line kiri" />
+        <span className="studio-grid-line tengah" />
+        <span className="studio-grid-line kanan" />
+      </div>
+
+      <div className="auth-brand-top">
+        <Link to="/movies" className="brand-wordmark">
+          BIOSKOP
+        </Link>
+      </div>
+
       <form className="kartu auth" onSubmit={kirim} noValidate>
         <h1>Masuk</h1>
-        <p className="redup">Bioskop &amp; Film — 2428240113</p>
+        <p className="redup" style={{ marginTop: 2, marginBottom: 18 }}>
+          Bioskop &amp; Film — 2428240113
+        </p>
 
         {location.state?.from && (
-          <p className="redup" style={{ fontSize: '0.88rem' }}>
-            Silakan masuk terlebih dahulu untuk mengakses <span className="mono">{location.state.from}</span>.
+          <p className="redup" style={{ fontSize: '0.84rem', marginTop: 0 }}>
+            Silakan masuk terlebih dahulu untuk mengakses{' '}
+            <span className="mono">{location.state.from}</span>.
           </p>
         )}
 
@@ -98,10 +113,10 @@ export default function LoginPage() {
           {busy ? 'Memproses…' : 'Masuk'}
         </button>
 
-        <p className="redup tengah" style={{ marginBottom: 0 }}>
+        <p className="redup tengah" style={{ marginBottom: 0, marginTop: 18, fontSize: '0.84rem' }}>
           Belum punya akun? <Link to="/register">Daftar</Link>
           {' · '}
-          <Link to="/movies">Lihat data tanpa masuk</Link>
+          <Link to="/movies">Lihat katalog</Link>
         </p>
       </form>
     </div>
