@@ -1,10 +1,51 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api.js';
+import { useAuth } from '../auth.jsx';
 import { useApi } from '../useApi.js';
 import ErrorBox from '../components/ErrorBox.jsx';
+import MovieFormDialog from '../components/MovieFormDialog.jsx';
 
 export default function MoviesPage() {
+  const { punyaRole } = useAuth();
   const { data, error, loading, reload } = useApi('/movies');
+  const [form, setForm] = useState(null);
+  const [aksiError, setAksiError] = useState(null);
+  const [sukses, setSukses] = useState('');
+
+  useEffect(() => {
+    if (!sukses) return undefined;
+    const t = setTimeout(() => setSukses(''), 3000);
+    return () => clearTimeout(t);
+  }, [sukses]);
+
+  const bolehTulis = punyaRole('user', 'admin');
+  const bolehHapus = punyaRole('admin');
   const baris = data?.data ?? [];
   const total = data?.pagination?.totalItems ?? baris.length;
+
+  const simpan = async (body) => {
+    const item = form.item;
+    await api(item ? `/movies/${item._id}` : '/movies', {
+      method: item ? 'PUT' : 'POST',
+      body,
+    });
+    setForm(null);
+    setAksiError(null);
+    setSukses(item ? 'Data film berhasil diperbarui.' : 'Film baru berhasil ditambahkan.');
+    reload();
+  };
+
+  const hapus = async (m) => {
+    if (!window.confirm(`Hapus film "${m.judul}"?`)) return;
+    setAksiError(null);
+    try {
+      await api(`/movies/${m._id}`, { method: 'DELETE' });
+      setSukses(`Film "${m.judul}" berhasil dihapus.`);
+      reload();
+    } catch (err) {
+      setAksiError(err);
+    }
+  };
 
   return (
     <section>
@@ -13,12 +54,25 @@ export default function MoviesPage() {
           <h1>Daftar Film</h1>
           {!loading && !error && <span className="badge">{total} film</span>}
         </div>
-        <button type="button" className="btn tipis kecil" onClick={reload} disabled={loading}>
-          Muat ulang
-        </button>
+        <div className="akun">
+          <button type="button" className="btn tipis kecil" onClick={reload} disabled={loading}>
+            Muat ulang
+          </button>
+          {bolehTulis && (
+            <button type="button" className="btn utama" onClick={() => setForm({})}>
+              + Tambah Film
+            </button>
+          )}
+        </div>
       </div>
 
-      <ErrorBox error={error} />
+      {sukses && (
+        <div className="sukses" role="status">
+          {sukses}
+        </div>
+      )}
+
+      <ErrorBox error={error || aksiError} />
 
       <div className="kartu tabel-wrap">
         <table>
@@ -32,6 +86,7 @@ export default function MoviesPage() {
               <th>Sutradara</th>
               <th>Bioskop</th>
               <th>Pemeran</th>
+              {bolehTulis && <th className="kanan">Aksi</th>}
             </tr>
           </thead>
           <tbody>
@@ -61,6 +116,28 @@ export default function MoviesPage() {
                         .join(', ')
                     : '—'}
                 </td>
+                {bolehTulis && (
+                  <td className="kanan nowrap">
+                    <div className="aksi-tabel">
+                      <button
+                        type="button"
+                        className="btn tipis kecil"
+                        onClick={() => setForm({ item: m })}
+                      >
+                        Ubah
+                      </button>
+                      {bolehHapus && (
+                        <button
+                          type="button"
+                          className="btn bahaya kecil"
+                          onClick={() => hapus(m)}
+                        >
+                          Hapus
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -70,6 +147,14 @@ export default function MoviesPage() {
           <p className="kosong">Belum ada data film.</p>
         )}
       </div>
+
+      {form && (
+        <MovieFormDialog
+          movie={form.item}
+          onSubmit={simpan}
+          onClose={() => setForm(null)}
+        />
+      )}
     </section>
   );
 }
