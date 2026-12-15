@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router';
+import { useAuth } from '../auth.jsx';
 
 const MENU = [
   { to: '/movies', label: 'Film' },
@@ -7,6 +8,9 @@ const MENU = [
 ];
 
 export default function Layout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
   return (
     <div className="app">
       <header className="topbar">
@@ -20,9 +24,43 @@ export default function Layout() {
                 {m.label}
               </NavLink>
             ))}
+            <NavLink to="/profil">Profil</NavLink>
           </nav>
           <div className="akun">
-            <span className="badge mono">2428240113</span>
+            {user ? (
+              <>
+                <span
+                  className="nama-user"
+                  title={
+                    user.berlakuSampai
+                      ? `Token berlaku sampai ${new Date(user.berlakuSampai).toLocaleString('id-ID')}`
+                      : undefined
+                  }
+                >
+                  {user.username}{' '}
+                  <span className={`badge role-${user.role}`}>{user.role}</span>
+                </span>
+                <button
+                  type="button"
+                  className="btn tipis kecil"
+                  onClick={() => {
+                    logout();
+                    navigate('/login');
+                  }}
+                >
+                  Keluar
+                </button>
+              </>
+            ) : (
+              <>
+                <Link className="btn tipis kecil" to="/register">
+                  Daftar
+                </Link>
+                <Link className="btn utama kecil" to="/login">
+                  Masuk
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </header>
